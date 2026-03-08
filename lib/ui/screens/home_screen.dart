@@ -57,32 +57,13 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.white,
         onPressed: () {
-          bottomSheet(context);
+          setState(() {
+            isShowBottomSheet = !isShowBottomSheet;
+            BottomSheetWidget.show(context);
+          });
         },
         label: Icon(Icons.add),
       ),
     );
   }
 }
-//
-// Future<dynamic> bottomSheet(context) {
-//   return showModalBottomSheet(
-//     context: context,
-//     isScrollControlled: true,
-//     backgroundColor: Colors.transparent,
-//     builder: (_) {
-//       return Container(
-//         height: MediaQuery.of(context).size.height * 0.55,
-//         width: double.infinity,
-//         padding: const EdgeInsets.all(16),
-//         decoration: const BoxDecoration(
-//           color: AppColors.darkBlue,
-//           borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
-//         ),
-//         child: Column(
-//           // TODO اعمل هنا الكود
-//         ),
-//       );
-//     },
-//   );
-// }
