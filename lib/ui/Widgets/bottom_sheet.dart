@@ -1,13 +1,19 @@
+import 'dart:io';
+
 import 'package:contact/app_colors.dart';
 import 'package:contact/images.dart';
+import 'package:contact/models/user.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+File? userImage;
+final ImagePicker picker = ImagePicker();
+TextEditingController nameController = TextEditingController();
+TextEditingController emailController = TextEditingController();
+TextEditingController phoneController = TextEditingController();
 
 class BottomSheetWidget {
-  static Future<void> show(BuildContext context) {
-    TextEditingController nameController = TextEditingController();
-    TextEditingController emailController = TextEditingController();
-    TextEditingController phoneController = TextEditingController();
-
+  static Future<User?> show(BuildContext context) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -20,7 +26,6 @@ class BottomSheetWidget {
           child: StatefulBuilder(
             builder: (context, setState) {
               return Container(
-                height: MediaQuery.of(context).size.height * 0.63,
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -31,6 +36,7 @@ class BottomSheetWidget {
                 ),
                 child: SingleChildScrollView(
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       /// indicator
                       Container(
@@ -49,16 +55,35 @@ class BottomSheetWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Row(
                           children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(28),
-                                border: Border.all(
-                                  width: 1,
-                                  color: AppColors.gold,
+                            GestureDetector(
+                              onTap: () async {
+                                await pickImage();
+                                setState(() {});
+                              },
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(28),
+                                  border: Border.all(
+                                    width: 1,
+                                    color: AppColors.gold,
+                                  ),
                                 ),
-                              ),
-                              child: Center(
-                                child: Image.asset(Images.user, height: 146),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(28),
+                                  child: userImage == null
+                                      ? Image.asset(
+                                          Images.user,
+                                          height: 146,
+                                          width: 146,
+                                          fit: BoxFit.cover,
+                                        )
+                                      : Image.file(
+                                          userImage!,
+                                          height: 146,
+                                          width: 146,
+                                          fit: BoxFit.cover,
+                                        ),
+                                ),
                               ),
                             ),
 
@@ -68,9 +93,21 @@ class BottomSheetWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  _underlineText(txt: nameController.text.isEmpty ? "User Name" : nameController.text),
-                                  _underlineText(txt: emailController.text.isEmpty ? "example@email.com" : emailController.text),
-                                  _underlineText(txt: phoneController.text.isEmpty ? "+200000000000" : phoneController.text),
+                                  _underlineText(
+                                    txt: nameController.text.isEmpty
+                                        ? "User Name"
+                                        : nameController.text,
+                                  ),
+                                  _underlineText(
+                                    txt: emailController.text.isEmpty
+                                        ? "example@email.com"
+                                        : emailController.text,
+                                  ),
+                                  _underlineText(
+                                    txt: phoneController.text.isEmpty
+                                        ? "+200000000000"
+                                        : phoneController.text,
+                                  ),
                                 ],
                               ),
                             ),
@@ -78,36 +115,28 @@ class BottomSheetWidget {
                         ),
                       ),
 
+                      /// text fields
                       const SizedBox(height: 16),
-
-                      /// name field
                       _textField(
                         hint: "Enter User Name",
                         controller: nameController,
                         onChanged: (_) => setState(() {}),
                       ),
-
                       const SizedBox(height: 8),
-
-                      /// email field
                       _textField(
                         hint: "Enter User Email",
                         controller: emailController,
                         onChanged: (_) => setState(() {}),
                       ),
-
                       const SizedBox(height: 8),
-
-                      /// phone field
                       _textField(
                         hint: "Enter User Phone",
                         controller: phoneController,
                         onChanged: (_) => setState(() {}),
                       ),
-
                       const SizedBox(height: 32),
 
-                      /// button
+                      /// enter user button
                       Container(
                         width: double.infinity,
                         height: 60,
@@ -126,7 +155,33 @@ class BottomSheetWidget {
                             ),
                           ),
                           onPressed: () {
-                            Navigator.pop(context);
+                            // add user to list
+                            Navigator.pop(
+                              context,
+                              User(
+                                name: nameController.text,
+                                email: emailController.text,
+                                phone: phoneController.text,
+                                img: userImage!.path,
+                              ),
+                            );
+
+                            // clear text fields
+                            nameController.clear();
+                            emailController.clear();
+                            phoneController.clear();
+                            userImage = null;
+
+                            // print all users
+                            users.forEach((element) {
+                              debugPrint(element.name);
+                              debugPrint(element.email);
+                              debugPrint(element.phone);
+                              debugPrint(element.img);
+                              debugPrint(
+                                "------------------------------------",
+                              );
+                            });
                           },
                           child: const Text("Enter user"),
                         ),
@@ -140,6 +195,15 @@ class BottomSheetWidget {
         );
       },
     );
+  }
+
+  /// pick image
+  static Future<void> pickImage() async {
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+
+    if (image != null) {
+      userImage = File(image.path);
+    }
   }
 
   /// underline text
